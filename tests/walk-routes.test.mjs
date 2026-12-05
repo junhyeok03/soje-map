@@ -7,8 +7,8 @@ import {
   pointAlongPath,
   ROUTE_SNAP_METERS,
   routeToward,
-} from "../app/arrival.ts";
-import { WALK_ROUTES } from "../app/walkRoutes.ts";
+} from "../src/map/arrival.ts";
+import { WALK_ROUTES } from "../src/map/walkRoutes.ts";
 
 // 위도 1m ≈ 0.000009°, 이 위도에서 경도 1m ≈ 0.0000112°
 const M_LAT = 0.000009;

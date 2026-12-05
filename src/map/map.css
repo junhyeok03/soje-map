@@ -1,0 +1,853 @@
+@import "leaflet/dist/leaflet.css";
+
+/* 팀원 원본 변수 이름은 그대로 두고 값만 SOJE 토큰(soje.css)에 연결한다 */
+:root {
+  --paper: var(--bg-canvas);
+  --paper-deep: var(--bg-muted);
+  --ink: var(--text-primary);
+  --muted: var(--text-secondary);
+  --line: var(--border-default);
+  --olive: var(--status-success);
+  --slate: var(--grey-600);
+  --clay: var(--era-contemporary);
+  --rust: var(--action-primary);
+  --sand: var(--brown-100);
+  --serif: var(--font-sans);
+  --sans: var(--font-sans);
+}
+
+/* Tailwind preflight가 하던 초기화 중 이 화면이 기대는 부분만 남긴다 */
+.leaflet-stage .leaflet-tile-pane {
+  /* 지도가이드: 타일 채도를 낮춰 마커·UI가 먼저 보이게. OSM 래스터 타일은 map-* 색을 직접 칠할 수 없어 필터로 근사 */
+  filter: grayscale(0.75) sepia(0.18) brightness(1.04) contrast(0.92);
+}
+
+.leaflet-control-attribution {
+  padding: 3px 7px !important;
+  background: rgba(245, 241, 232, 0.82) !important;
+  color: var(--text-secondary) !important;
+  font-size: 12px !important;
+}
+
+.leaflet-control-attribution a {
+  color: var(--rust) !important;
+}
+
+.leaflet-control-zoom {
+  overflow: hidden;
+  border: 1px solid var(--border-default) !important;
+  border-radius: var(--radius-md) !important;
+  box-shadow: var(--elevation-2) !important;
+}
+
+.leaflet-control-zoom a {
+  width: 39px !important;
+  height: 39px !important;
+  border-color: rgba(55, 49, 40, 0.12) !important;
+  background: rgba(255, 255, 255, 0.92) !important;
+  color: var(--ink) !important;
+  font: 22px/39px var(--sans) !important;
+}
+
+.story-heading {
+  padding: clamp(24px, 2.4vw, 40px) clamp(24px, 2.5vw, 42px) 23px;
+}
+
+.place-index {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.place-index span {
+  color: var(--rust);
+  font-family: var(--serif);
+  font-size: 25px;
+  line-height: 1;
+}
+
+.place-index i {
+  width: 27px;
+  height: 1px;
+  background: rgba(106, 45, 18, 0.42);
+}
+
+.place-index small {
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+.story-heading h2 {
+  margin: 0 0 12px;
+  font-family: var(--serif);
+  font-size: clamp(28px, 2.1vw, 38px);
+  font-weight: 600;
+  line-height: 1.16;
+  letter-spacing: 0;
+  word-break: keep-all;
+}
+
+.place-address {
+  display: inline-flex;
+  margin: -2px 0 12px;
+  padding: 5px 8px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  background: rgba(106, 45, 18, 0.045);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.35;
+  word-break: keep-all;
+}
+
+.story-heading p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.7;
+  word-break: keep-all;
+}
+
+.era-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding: 24px clamp(24px, 2.5vw, 42px) 20px;
+}
+
+.era-visual {
+  position: relative;
+  min-height: 235px;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--bg-muted);
+  isolation: isolate;
+}
+
+.era-photo-frame {
+  display: grid;
+  height: 235px;
+  min-height: 235px;
+  grid-template-rows: minmax(0, 1fr) auto;
+  margin: 0;
+  background: var(--grey-900);
+}
+
+.era-photo-stage {
+  position: relative;
+  min-height: 0;
+  background: var(--grey-900);
+}
+
+.era-photo-stage img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.ai-photo-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: var(--radius-full);
+  background: rgba(28, 28, 25, 0.82);
+  box-shadow: var(--elevation-2);
+  color: var(--text-inverse);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0;
+  backdrop-filter: blur(8px);
+}
+
+.ai-photo-badge.is-future {
+  border-color: var(--era-future-line);
+  background: var(--era-future-line);
+}
+
+.photo-caption {
+  display: flex;
+  min-height: 39px;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 11px;
+  background: var(--grey-900);
+  color: rgba(255, 255, 255, 0.68);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.photo-caption > span:first-child {
+  min-width: 0;
+}
+
+.photo-credit {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  color: rgba(255, 255, 255, 0.94);
+}
+
+.photo-caption a {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  color: rgba(255, 255, 255, 0.94);
+  text-decoration: none;
+}
+
+.photo-caption a:hover,
+.photo-caption a:focus-visible {
+  color: var(--brown-100);
+  outline: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.image-placeholder {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 10px;
+  border: 1px dashed rgba(255, 255, 255, 0.55);
+  border-radius: var(--radius-sm);
+  background: rgba(37, 36, 31, 0.26);
+  color: rgba(255, 255, 255, 0.91);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0;
+  backdrop-filter: blur(7px);
+}
+
+.era-story {
+  padding: 21px 2px 0;
+}
+
+.era-story h3 {
+  margin: 8px 0 8px;
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.era-story p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.67;
+  word-break: keep-all;
+}
+
+.story-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 49px;
+  margin: 0 clamp(24px, 2.5vw, 42px);
+  border-top: 1px solid var(--line);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.story-footer span:first-child {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.story-footer span:last-child {
+  font-family: var(--serif);
+  font-size: 12px;
+}
+
+.walk-panel {
+  position: absolute;
+  z-index: 550;
+  top: 84px;
+  left: 22px;
+  display: flex;
+  width: min(300px, calc(100% - 44px));
+  flex-direction: column;
+  gap: 9px;
+  padding: 11px 12px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: var(--elevation-2);
+  backdrop-filter: blur(10px);
+}
+
+.walk-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.walk-title svg {
+  color: var(--rust);
+}
+
+.walk-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.walk-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.walk-progress {
+  margin-left: auto;
+}
+
+.walk-status {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+.walk-status:empty {
+  display: none;
+}
+
+.walk-guide {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 9px 10px;
+  border-radius: var(--radius-md);
+  background: rgba(121, 129, 148, 0.12);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.45;
+  word-break: keep-all;
+}
+
+.walk-guide svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--slate);
+}
+
+.walk-guide span {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.walk-guide small {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.walk-hint {
+  margin: -3px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.start-marker {
+  border: 0;
+  background: transparent;
+}
+
+.start-marker span {
+  display: grid;
+  height: 24px;
+  place-items: center;
+  border-radius: var(--radius-full);
+  background: var(--ink);
+  box-shadow: var(--elevation-2);
+  color: var(--white);
+  font: 800 11px/1 var(--sans);
+}
+
+.user-marker {
+  border: 0;
+  background: transparent;
+}
+
+.user-dot {
+  position: absolute;
+  inset: 5px;
+  border: 3px solid var(--white);
+  border-radius: 50%;
+  background: var(--location-dot);
+  box-shadow: 0 0 0 6px rgba(129, 91, 67, 0.2), var(--elevation-2);
+}
+
+.user-marker.is-draggable {
+  cursor: grab;
+}
+
+.user-marker.is-draggable:active {
+  cursor: grabbing;
+}
+
+.arrival-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+}
+
+.arrival-card {
+  position: absolute;
+  z-index: 600;
+  right: 22px;
+  bottom: 92px;
+  width: min(360px, calc(100% - 44px));
+  padding: 18px 18px 16px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--white);
+  box-shadow: var(--elevation-3);
+  animation: arrivalIn 320ms ease-out;
+}
+
+@keyframes arrivalIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.arrival-kicker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-right: 30px;
+  color: var(--rust);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.arrival-card h3 {
+  margin: 10px 0 8px;
+  font-family: var(--serif);
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0;
+  word-break: keep-all;
+}
+
+.arrival-card p {
+  margin: 0 0 14px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.65;
+  word-break: keep-all;
+}
+
+.arrival-card .arrival-complete {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: -4px;
+  color: var(--olive);
+  font-weight: 700;
+}
+
+.direction-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 clamp(24px, 2.5vw, 42px);
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+
+.direction-links > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: auto;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.direction-links > span svg {
+  color: var(--rust);
+}
+
+.direction-origin {
+  flex-basis: 100%;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ===== 지도가이드 배치 =====
+   데스크톱(≥1024): 왼쪽 패널 400px + 지도. 태블릿(768–1023): 패널 360px, 범례 숨김.
+   모바일(<768): 지도 전체 + 바텀시트(peek → half → full). */
+
+.site-header {
+  position: relative;
+  z-index: var(--z-header);
+}
+
+.map-app {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--sheet-panel-width) minmax(0, 1fr);
+  height: calc(100dvh - 64px); /* sj-header 높이 */
+  overflow: hidden;
+}
+
+.map-app a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* 원래 지도 CSS의 전역 box-sizing을 이 화면 안으로 좁혀 되살린다 (폭 계산에 padding 포함) */
+.map-app *,
+.map-app *::before,
+.map-app *::after {
+  box-sizing: border-box;
+}
+
+.map-stage {
+  position: relative;
+  min-width: 0;
+  background: var(--map-land);
+}
+
+.leaflet-stage {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-map);
+  background: var(--map-land);
+}
+
+/* 패널: 데스크톱에서는 시트를 왼쪽 사이드 패널로 쓴다 */
+.map-sheet {
+  z-index: var(--z-sheet);
+  min-height: 0;
+  border-radius: 0;
+  box-shadow: inset -1px 0 0 var(--border-default);
+}
+
+.sheet-grip {
+  display: none;
+}
+
+.map-sheet .sj-sheet-body {
+  overscroll-behavior: contain;
+}
+
+.list-head {
+  padding: var(--space-8) var(--space-6) var(--space-4);
+}
+
+.list-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--action-primary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.list-head h1 {
+  margin: var(--space-2) 0 var(--space-2);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.list-head p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 15px;
+  line-height: 1.6;
+  word-break: keep-all;
+}
+
+.legend-in-sheet {
+  display: none;
+}
+
+.place-list {
+  margin: 0;
+  padding: 0 0 var(--space-6);
+  list-style: none;
+}
+
+.place-list .sj-listrow {
+  min-height: 64px;
+  cursor: pointer;
+}
+
+.place-list .sj-listrow:hover {
+  background: var(--bg-subtle);
+}
+
+.place-list .sj-listrow-left {
+  color: var(--action-primary);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.detail-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-5) 0 var(--space-3);
+}
+
+.place-detail .story-heading {
+  padding: var(--space-3) var(--space-6) var(--space-5);
+}
+
+.place-detail .era-content {
+  padding: 0 var(--space-6) var(--space-5);
+}
+
+.place-detail .direction-links,
+.place-detail .story-footer {
+  margin: 0 var(--space-6);
+}
+
+.place-detail .story-footer {
+  padding-bottom: var(--space-4);
+}
+
+/* 지도 위 UI (z-map-overlay) */
+.walk-panel {
+  z-index: var(--z-map-overlay);
+  top: var(--space-4);
+  left: var(--space-4);
+}
+
+.leaflet-top.leaflet-right {
+  margin: var(--space-2) var(--space-2) 0 0;
+}
+
+.leaflet-control-zoom a {
+  width: 44px !important; /* --touch-min */
+  height: 44px !important;
+  line-height: 44px !important;
+}
+
+.legend-on-map {
+  position: absolute;
+  z-index: var(--z-map-overlay);
+  right: var(--space-4);
+  bottom: var(--space-8);
+}
+
+.sj-legend .sj-legend-item:not([aria-current]) {
+  opacity: 0.45;
+}
+
+/* 시대 선택 세그먼트: 데스크톱은 지도 아래 가운데, 모바일은 맨 위 (아래 미디어쿼리) */
+.era-seg {
+  position: absolute;
+  z-index: var(--z-map-overlay);
+  bottom: var(--space-8);
+  left: 50%;
+  width: 320px;
+  box-shadow: var(--elevation-2);
+  transform: translateX(-50%);
+}
+
+/* 지도 가운데에 띄운다. transform은 등장 애니메이션(arrivalIn)이 쓰므로 inset+margin으로 가운데 정렬 */
+.arrival-card {
+  z-index: calc(var(--z-sheet) + 1);
+  inset: 0;
+  width: min(360px, calc(100% - 32px));
+  height: fit-content;
+  margin: auto;
+}
+
+/* Leaflet divIcon 껍데기. 모양은 soje.css의 .sj-marker가 그린다 */
+.soje-marker {
+  border: 0;
+  background: none;
+}
+
+.soje-marker .sj-marker {
+  width: 100%;
+  height: 100%;
+}
+
+.walk-actions .sj-btn,
+.walk-next {
+  width: 100%;
+}
+
+.era-story .sj-badge {
+  margin-bottom: var(--space-2);
+}
+
+@media (max-width: 1023px) {
+  .map-app {
+    grid-template-columns: 360px minmax(0, 1fr);
+  }
+
+  .legend-on-map {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .site-header {
+    gap: var(--space-5);
+    padding: 0 var(--space-5);
+  }
+
+  .map-app {
+    display: block;
+  }
+
+  .map-stage {
+    position: absolute;
+    inset: 0;
+  }
+
+  .map-sheet {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 148px;
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    box-shadow: var(--elevation-3);
+  }
+
+  .map-app[data-sheet="half"] .map-sheet {
+    height: 50%;
+  }
+
+  /* 맨 위 시대 선택이 가려지지 않게 그만큼 남긴다 */
+  .map-app[data-sheet="full"] .map-sheet {
+    height: calc(100% - 68px);
+  }
+
+  .sheet-grip {
+    display: block;
+    flex: none;
+    width: 100%;
+    height: 44px; /* --touch-min. 아래 내용과 12px 겹쳐 빈 공간을 줄인다 */
+    margin-bottom: -12px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .sheet-grip .sj-sheet-handle {
+    display: block; /* 버튼 안 span이라 기본이 inline → 크기가 안 먹는다 */
+  }
+
+  .sheet-grip:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: -2px;
+  }
+
+  .list-head {
+    padding: 0 var(--space-5) var(--space-3);
+  }
+
+  .list-head h1 {
+    margin-top: var(--space-1);
+    font-size: 22px;
+  }
+
+  .list-head p {
+    display: none;
+  }
+
+  /* 지도가이드: 모바일 범례는 시트 안 가로형 */
+  .legend-in-sheet {
+    display: inline-flex;
+    margin-top: var(--space-3);
+    box-shadow: none;
+    padding: 0;
+  }
+
+  .era-seg {
+    top: var(--space-3);
+    right: var(--space-3);
+    bottom: auto;
+    left: var(--space-3);
+    width: auto;
+    transform: none;
+  }
+
+  .walk-panel {
+    top: 70px;
+    left: var(--space-3);
+    width: min(290px, calc(100% - 80px)); /* 오른쪽 확대/축소 버튼 자리 */
+  }
+
+  .walk-hint {
+    display: none;
+  }
+
+  .leaflet-top.leaflet-right {
+    margin-top: 62px;
+  }
+
+  .arrival-card {
+    top: auto;
+    right: var(--space-3);
+    bottom: 160px; /* peek 시트(148px) 위 */
+    left: var(--space-3);
+    width: auto;
+    margin: 0;
+  }
+
+  .photo-caption {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+  }
+}
