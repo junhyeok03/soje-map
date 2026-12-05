@@ -14,7 +14,7 @@ import {
   kakaoDirectionsUrl,
   resolveArrivalZone,
   withDirectionParticle,
-} from "../app/arrival.ts";
+} from "../src/map/arrival.ts";
 
 const NARAE = { id: "narae", coordinates: [36.3349726, 127.4373939] };
 const BRIDGE = { id: "bridge", coordinates: [36.3350612, 127.4382398] };

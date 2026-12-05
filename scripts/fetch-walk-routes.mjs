@@ -1,5 +1,5 @@
 // 시연 모드의 "걷기" 애니메이션과 지도 점선이 실제 길을 따라가도록
-// 대전역 → 장소 1 → … → 장소 6 구간의 도보 경로를 받아 app/walkRoutes.ts로 저장한다.
+// 대전역 → 장소 1 → … → 장소 6 구간의 도보 경로를 받아 src/map/walkRoutes.ts로 저장한다.
 // 발표 중 외부 서버에 의존하지 않도록 실행 시점이 아니라 미리 받아 둔다.
 //
 // 사용법: node scripts/fetch-walk-routes.mjs
@@ -7,7 +7,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 
 const ROUTER = "https://routing.openstreetmap.de/routed-foot/route/v1/foot";
-const source = await readFile(new URL("../app/locations.ts", import.meta.url), "utf8");
+const source = await readFile(new URL("../src/map/locations.ts", import.meta.url), "utf8");
 
 const start = source.match(/WALK_START[\s\S]*?coordinates:\s*\[([\d.]+),\s*([\d.]+)\]/);
 const locations = [
@@ -15,7 +15,7 @@ const locations = [
 ].map(([, id, lat, lng]) => ({ id, coordinates: [Number(lat), Number(lng)] }));
 
 if (!start || locations.length === 0) {
-  throw new Error("app/locations.ts에서 출발점이나 장소 좌표를 찾지 못했습니다.");
+  throw new Error("src/map/locations.ts에서 출발점이나 장소 좌표를 찾지 못했습니다.");
 }
 
 const round = ([lat, lng]) => [Number(lat.toFixed(7)), Number(lng.toFixed(7))];
@@ -55,7 +55,7 @@ const body = Object.entries(routes)
   .join("\n");
 
 await writeFile(
-  new URL("../app/walkRoutes.ts", import.meta.url),
+  new URL("../src/map/walkRoutes.ts", import.meta.url),
   `// scripts/fetch-walk-routes.mjs로 생성한 파일입니다. 직접 고치지 말고 스크립트를 다시 실행하세요.
 // 경로: FOSSGIS OSRM 도보 라우터(routing.openstreetmap.de), 데이터 © OpenStreetMap contributors (ODbL)
 // 생성일: ${today} · ${summary.join(" · ")}

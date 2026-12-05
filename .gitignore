@@ -13,10 +13,8 @@
 # testing
 /coverage
 
-# next.js
-/.next/
-/.vinext/
-/out/
+# 디자인과 원본 결과물: 공개 저장소에 올리지 않음 (사이트에 쓰는 soje.css·폰트는 src/styles에 있음)
+SOJE_HTML.zip
 
 # misc
 .DS_Store
